@@ -128,15 +128,21 @@ def _choose_framing_header(user_text: str, system_text: str, retry_strong: bool 
         "请严格按照下面的要求和格式直接输出最终内容，不要附加任何开场白或额外解释："
     )
 
-# Official protobuf enum values from gamegen.playground.google/assets/vendor-proto-*.js
-MODEL_MAP: Dict[str, Tuple[int, str]] = {
+# Official protobuf enum values exposed by GET /v1/models
+# Matches Playground's actual model selector (Fo): Flash (1) and Argon (3)
+PUBLIC_MODELS: Dict[str, Tuple[int, str]] = {
     "playground-flash": (1, "Gemini Flash"),
+    "playground-argon": (3, "Gemini 4 Argon"),
+}
+
+# Backward-compatible aliases accepted by POST /v1/chat/completions (not listed in /v1/models)
+MODEL_MAP: Dict[str, Tuple[int, str]] = {
+    **PUBLIC_MODELS,
     "gemini-flash": (1, "Gemini Flash"),
     "flash": (1, "Gemini Flash"),
     "playground-pro": (2, "Gemini Pro"),
     "gemini-pro": (2, "Gemini Pro"),
     "pro": (2, "Gemini Pro"),
-    "playground-argon": (3, "Gemini 4 Argon"),
     "gemini-4-argon": (3, "Gemini 4 Argon"),
     "argon": (3, "Gemini 4 Argon"),
 }
@@ -951,7 +957,7 @@ async def handle_health(request: web.Request) -> web.Response:
                 "status": "ok",
                 "cdp_url": bridge.cdp_url,
                 "gamegen_frame": frame.url,
-                "models": sorted(MODEL_MAP.keys()),
+                "models": list(PUBLIC_MODELS.keys()),
             }
         )
     except Exception as exc:
@@ -971,7 +977,7 @@ async def handle_models(request: web.Request) -> web.Response:
             "owned_by": "google-playground",
             "metadata": {"enum": enum_val, "label": label},
         }
-        for model_id, (enum_val, label) in MODEL_MAP.items()
+        for model_id, (enum_val, label) in PUBLIC_MODELS.items()
     ]
     return web.json_response({"object": "list", "data": data})
 
