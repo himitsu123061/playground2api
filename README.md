@@ -56,9 +56,9 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 
 - **Base URL**：`http://127.0.0.1:8765/v1`
 - **API Key**：任意字符（未配置 `API_KEY` 时不校验）
-- **模型列表**（`/v1/models` 仅暴露 Playground 官方选择器实际有效的 2 个模型）：
-  - `playground-flash`（枚举 `1`：`GEMINI_MODEL_FLASH`）
-  - `playground-argon`（枚举 `3`：`GEMINI_MODEL_ARGON`）
+- **模型列表**（`/v1/models` 仅暴露 2 个模型）：
+  - `playground-helium`（对应内部枚举 `1`：`GEMINI_MODEL_FLASH`）
+  - `playground-neon`（对应内部枚举 `3`：`GEMINI_MODEL_ARGON`）
 
 ## 接口一览
 
@@ -71,5 +71,5 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 ## 自测
 
 ```powershell
-python test_client.py playground-flash
+python test_client.py playground-helium
 ```

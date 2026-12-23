@@ -6,7 +6,7 @@ BASE = "http://127.0.0.1:8765"
 
 
 def main():
-    model = sys.argv[1] if len(sys.argv) > 1 else "playground-flash"
+    model = sys.argv[1] if len(sys.argv) > 1 else "playground-helium"
     with httpx.Client(timeout=120.0) as client:
         print("=== 1. GET /health ===")
         r = client.get(f"{BASE}/health")

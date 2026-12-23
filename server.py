@@ -129,20 +129,26 @@ def _choose_framing_header(user_text: str, system_text: str, retry_strong: bool 
     )
 
 # Official protobuf enum values exposed by GET /v1/models
-# Matches Playground's actual model selector (Fo): Flash (1) and Argon (3)
+# Mapped to Dubias-identified underlying models: Helium (enum 1) and Neon (enum 3)
 PUBLIC_MODELS: Dict[str, Tuple[int, str]] = {
-    "playground-flash": (1, "Gemini Flash"),
-    "playground-argon": (3, "Gemini 4 Argon"),
+    "playground-helium": (1, "Gemini Helium (Playground Flash)"),
+    "playground-neon": (3, "Gemini 4 Neon (Playground Argon)"),
 }
 
 # Backward-compatible aliases accepted by POST /v1/chat/completions (not listed in /v1/models)
 MODEL_MAP: Dict[str, Tuple[int, str]] = {
     **PUBLIC_MODELS,
+    "helium": (1, "Gemini Helium"),
+    "gemini-helium": (1, "Gemini Helium"),
+    "playground-flash": (1, "Gemini Flash"),
     "gemini-flash": (1, "Gemini Flash"),
     "flash": (1, "Gemini Flash"),
     "playground-pro": (2, "Gemini Pro"),
     "gemini-pro": (2, "Gemini Pro"),
     "pro": (2, "Gemini Pro"),
+    "neon": (3, "Gemini 4 Neon"),
+    "gemini-4-neon": (3, "Gemini 4 Neon"),
+    "playground-argon": (3, "Gemini 4 Argon"),
     "gemini-4-argon": (3, "Gemini 4 Argon"),
     "argon": (3, "Gemini 4 Argon"),
 }
@@ -1027,7 +1033,7 @@ async def handle_chat_completions(request: web.Request) -> web.StreamResponse:
             status=400,
         )
 
-    req_model = str(body.get("model") or "playground-flash").strip()
+    req_model = str(body.get("model") or "playground-helium").strip()
     model_enum, _label = MODEL_MAP.get(req_model.lower(), (1, "Gemini Flash"))
     stream = bool(body.get("stream", False))
     template_name = str(body.get("template_name") or "casual")
